@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Settings } from '@/film/settings'
 import { DEMO_COMPANIES, demoHistory, demoPrice, demoQuote } from '@/market/demo'
 import { type Company, type Point, type Quote, RANGES } from '@/market/types'
 import { useSavedWatches } from '@/watch/storage'
@@ -31,7 +32,9 @@ async function searchDemo(text: string): Promise<Company[]> {
   )
 }
 
-export function DemoDesk({ start, hasLive }: { start: number; hasLive: boolean }) {
+type Props = { start: number; settings: Settings }
+
+export function DemoDesk({ start, settings, hasLive }: Props & { hasLive: boolean }) {
   const [now, setNow] = useState(start)
   useEffect(() => {
     const update = () => setNow(Date.now())
@@ -55,6 +58,7 @@ export function DemoDesk({ start, hasLive }: { start: number; hasLive: boolean }
   )
   return (
     <Desk
+      settings={settings}
       market="demo"
       hasLive={hasLive}
       now={now}
@@ -82,11 +86,12 @@ async function searchLive(text: string, signal: AbortSignal): Promise<Company[]>
   return response.json()
 }
 
-export function LiveDesk({ start }: { start: number }) {
+export function LiveDesk({ start, settings }: Props) {
   const watches = useSavedWatches('stockpulse:live') ?? LIVE_START
   const { now, quotes, seen, problem } = useLiveQuotes(watches, start)
   return (
     <Desk
+      settings={settings}
       market="live"
       hasLive
       now={now}

@@ -11,3 +11,8 @@ next-env.d.ts
 # Every environment file stays out of Git, except the example.
 .env*
 !.env.example
+
+# Blender and its renders
+.blender/
+/out/
+__pycache__/

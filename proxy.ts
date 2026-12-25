@@ -23,5 +23,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ['/((?!api/|_next/|.*\\.(?:js|png|svg|ico|webmanifest)$).*)'],
+  matcher: ['/((?!api/|_next/|.*\\.(?:js|json|png|avif|svg|ico|webmanifest)$).*)'],
 }

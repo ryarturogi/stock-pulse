@@ -17,6 +17,11 @@ const test = base.extend<{ errors: string[] }>({
   ],
 })
 
+/** Most tests are about the work view. The film has its own at the end. */
+const see = (page: Page, film: string) =>
+  page.context().addCookies([{ name: 'film', value: film, url: 'http://localhost:3210' }])
+test.beforeEach(({ page }) => see(page, 'work.cabin.1979.sun'))
+
 const slider = (page: Page) => page.getByRole('slider')
 const linePrice = async (page: Page) => Number(await slider(page).getAttribute('aria-valuenow'))
 
@@ -33,6 +38,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('shows prices before any script runs', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto('/')
+  await expect(page.getByRole('listitem').filter({ hasText: /Halyx Robotics: \$/ })).toBeAttached()
+  await see(page, 'work.cabin.1979.sun')
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Halyx Robotics/ })).toBeVisible()
   await expect(page.locator('.price')).toBeAttached()
@@ -155,4 +163,60 @@ test('answers with its headers and its health', async ({ request }) => {
     liveMarket: true,
   })
   expect((await request.get('/api/quotes?symbols=../x')).status()).toBe(400)
+})
+
+test.describe('film', () => {
+  const film = (page: Page) => page.locator('canvas[data-ready]')
+
+  for (const scene of ['cabin', 'control', 'ship', 'station']) {
+    test(`plays in the ${scene}`, async ({ page }) => {
+      await see(page, `film.${scene}.1979.sun`)
+      await page.goto('/')
+      await expect(film(page)).toBeVisible({ timeout: 20_000 })
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    })
+  }
+
+  test('moves the line in the scene, with the hand and with the keys', async ({ page }) => {
+    await see(page, 'film.cabin.1979.sun')
+    await page.goto('/')
+    await expect(film(page)).toBeVisible({ timeout: 20_000 })
+    const before = await linePrice(page)
+    const box = await slider(page).boundingBox()
+    if (!box) throw new Error('The line is not in the scene')
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 30, { steps: 4 })
+    // The line stays under the finger, whatever the scale of the prices is.
+    await expect
+      .poll(async () => {
+        const now = await slider(page).boundingBox()
+        return now ? Math.abs(now.y + now.height / 2 - (y + 30)) : 99
+      })
+      .toBeLessThan(5)
+    await page.mouse.up()
+    await expect.poll(() => linePrice(page)).toBeLessThan(before)
+    const dragged = await linePrice(page)
+    await slider(page).press('ArrowUp')
+    expect(await linePrice(page)).toBeGreaterThan(dragged)
+  })
+
+  test('changes the scene and the era, and keeps them', async ({ page }) => {
+    await see(page, 'film.cabin.1979.sun')
+    await page.goto('/')
+    await page.getByRole('radio', { name: 'Ship' }).check()
+    await page.getByRole('radio', { name: '1968' }).check()
+    await expect(film(page)).toBeVisible({ timeout: 20_000 })
+    await page.reload()
+    await expect(page.getByRole('radio', { name: 'Ship' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: '1968' })).toBeChecked()
+  })
+
+  test('fits in a very narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await see(page, 'film.cabin.1979.sun')
+    await page.goto('/')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  })
 })

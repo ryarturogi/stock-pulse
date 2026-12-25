@@ -1,20 +1,23 @@
 import { type Company, type Point, type Quote, RANGES, type Range } from './types'
 
-/** Invented companies, so that nobody takes a simulated price for a real one. */
+/**
+ * Invented companies, so that nobody takes a simulated price for a real one.
+ * `nerve` is how much a company moves from one minute to the next.
+ */
 export const DEMO_COMPANIES = [
-  { symbol: 'HLYX', name: 'Halyx Robotics', base: 184 },
-  { symbol: 'NRVN', name: 'Norvane Air', base: 42.5 },
-  { symbol: 'TRLN', name: 'Tarlen Foods', base: 96 },
-  { symbol: 'OSMR', name: 'Osmara Health', base: 311 },
-  { symbol: 'QLRD', name: 'Quillard Books', base: 18.4 },
-  { symbol: 'VDRP', name: 'Vedrane Power', base: 67 },
-  { symbol: 'PLMR', name: 'Palmoor Hotels', base: 128 },
-  { symbol: 'KTRN', name: 'Ketterin Steel', base: 54 },
-  { symbol: 'LMRO', name: 'Lumarro Optics', base: 233 },
-  { symbol: 'CSTL', name: 'Costelle Fashion', base: 77 },
-  { symbol: 'BRKV', name: 'Brackvale Rail', base: 149 },
-  { symbol: 'ZNTL', name: 'Zantelle Labs', base: 402 },
-] as const satisfies readonly (Company & { base: number })[]
+  { symbol: 'HLYX', name: 'Halyx Robotics', base: 184, nerve: 1.5 },
+  { symbol: 'NRVN', name: 'Norvane Air', base: 42.5, nerve: 1 },
+  { symbol: 'TRLN', name: 'Tarlen Foods', base: 96, nerve: 0.4 },
+  { symbol: 'OSMR', name: 'Osmara Health', base: 311, nerve: 0.7 },
+  { symbol: 'QLRD', name: 'Quillard Books', base: 18.4, nerve: 0.5 },
+  { symbol: 'VDRP', name: 'Vedrane Power', base: 67, nerve: 1.2 },
+  { symbol: 'PLMR', name: 'Palmoor Hotels', base: 128, nerve: 0.6 },
+  { symbol: 'KTRN', name: 'Ketterin Steel', base: 54, nerve: 1 },
+  { symbol: 'LMRO', name: 'Lumarro Optics', base: 233, nerve: 1.4 },
+  { symbol: 'CSTL', name: 'Costelle Fashion', base: 77, nerve: 0.8 },
+  { symbol: 'BRKV', name: 'Brackvale Rail', base: 149, nerve: 0.7 },
+  { symbol: 'ZNTL', name: 'Zantelle Labs', base: 402, nerve: 2.4 },
+] as const satisfies readonly (Company & { base: number; nerve: number })[]
 
 /** Each wave moves the price by up to `size` about once every `period`. */
 const WAVES = [
@@ -26,6 +29,10 @@ const WAVES = [
   { period: 70_000, size: 0.0014 },
   { period: 9_000, size: 0.0005 },
 ]
+
+/** The waves from this one on are the nervous ones, and they grow in a storm. */
+const FAST = 3
+const STORM = 55 * 60_000
 
 /** A number from -1 to 1 that is always the same for the same input. */
 function noise(seed: number, step: number): number {
@@ -51,10 +58,13 @@ export function demoPrice(symbol: string, time: number): number {
   const index = DEMO_COMPANIES.findIndex((company) => company.symbol === symbol)
   const company = DEMO_COMPANIES[index]
   if (!company) throw new RangeError(`${symbol} is not in the demo market`)
-  const move = WAVES.reduce(
-    (sum, { period, size }, i) => sum + size * wave(index * 31 + i, time / period),
-    0,
-  )
+  // Most of the time a price is calm, and sometimes it has an hour of storm.
+  const storm = Math.max(0, wave(index * 31 + WAVES.length, time / STORM))
+  const nerve = company.nerve * (0.6 + 3 * storm)
+  const move = WAVES.reduce((sum, { period, size }, i) => {
+    const power = i < FAST ? 1 : nerve
+    return sum + power * size * wave(index * 31 + i, time / period)
+  }, 0)
   return Math.round(company.base * Math.exp(move) * 100) / 100
 }
 

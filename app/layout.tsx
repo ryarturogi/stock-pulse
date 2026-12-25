@@ -1,10 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo } from 'next/font/google'
+import { Archivo, B612_Mono } from 'next/font/google'
 import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 import './globals.css'
+import './film.css'
 
 const archivo = Archivo({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['wdth'] })
+
+/** Made for the screens of airplanes. Only the film uses it. */
+const cockpit = B612_Mono({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--cockpit',
+  preload: false,
+})
 
 const description =
   'Draw a line on a price and StockPulse tells you when the price crosses it. Try it with a simulated market that never closes.'
@@ -28,7 +37,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={archivo.className}
+      className={`${archivo.className} ${cockpit.variable}`}
       data-theme={theme === 'dark' || theme === 'light' ? theme : undefined}
     >
       <body>{children}</body>

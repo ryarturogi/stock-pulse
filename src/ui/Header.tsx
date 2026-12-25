@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { askForNotices, useNoticeState } from '@/watch/notices'
-import { Bell, Contrast, Logo } from './icons'
+import type { ReactNode } from 'react'
+import { Contrast, Logo } from './icons'
+import { Notices } from './Notices'
 
 const YEAR = 31_536_000
 
@@ -16,48 +17,24 @@ function changeTheme(): void {
   document.cookie = `theme=${theme}; path=/; max-age=${YEAR}; samesite=lax`
 }
 
-export function Header({ market, hasLive }: { market: 'demo' | 'live'; hasLive: boolean }) {
-  const notices = useNoticeState()
+type Props = { market: 'demo' | 'live'; hasLive: boolean; modes: ReactNode }
+
+export function Header({ market, hasLive, modes }: Props) {
   return (
     <header className="header">
       <h1 className="brand">
         <Logo />
         StockPulse
       </h1>
-      {hasLive && (
-        <nav className="markets" aria-label="Market">
-          <Link href="/" aria-current={market === 'demo' ? 'page' : undefined}>
-            Demo
-          </Link>
-          <Link href="/?market=live" aria-current={market === 'live' ? 'page' : undefined}>
-            Live
-          </Link>
-        </nav>
-      )}
+      {hasLive && <MarketSwitch market={market} />}
       <p className="marketNote">
         {market === 'demo'
           ? 'Demo market: the companies are invented and the prices are simulated.'
           : 'Live market: prices from Finnhub, every 15 seconds.'}
       </p>
       <div className="tools">
-        {notices === 'default' && (
-          <button type="button" className="quiet" onClick={askForNotices}>
-            <Bell />
-            Notify me
-          </button>
-        )}
-        {notices === 'granted' && (
-          <p className="toolNote">
-            <Bell />
-            Notices are on
-          </p>
-        )}
-        {notices === 'denied' && (
-          <p className="toolNote">
-            <Bell />
-            Notices are blocked in the browser
-          </p>
-        )}
+        {modes}
+        <Notices />
         <button
           type="button"
           className="quiet square"
@@ -68,5 +45,18 @@ export function Header({ market, hasLive }: { market: 'demo' | 'live'; hasLive: 
         </button>
       </div>
     </header>
+  )
+}
+
+export function MarketSwitch({ market }: Pick<Props, 'market'>) {
+  return (
+    <nav className="markets" aria-label="Market">
+      <Link href="/" aria-current={market === 'demo' ? 'page' : undefined}>
+        Demo
+      </Link>
+      <Link href="/?market=live" aria-current={market === 'live' ? 'page' : undefined}>
+        Live
+      </Link>
+    </nav>
   )
 }

@@ -9,7 +9,15 @@ const headers = {
 
 export default {
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [
+    {
+      source: '/film/:path*',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' },
+      ],
+    },
     {
       source: '/:path*',
       headers: Object.entries(headers).map(([key, value]) => ({ key, value })),

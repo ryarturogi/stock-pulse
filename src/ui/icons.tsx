@@ -44,3 +44,18 @@ export const Contrast = () => (
     <path className="iconFill" d="M10 3.5a6.5 6.5 0 0 1 0 13z" />
   </Icon>
 )
+export const Play = () => (
+  <Icon>
+    <path className="iconFill" d="M6 4l10 6-10 6z" />
+  </Icon>
+)
+export const Speaker = () => (
+  <Icon>
+    <path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10" />
+  </Icon>
+)
+export const Quiet = () => (
+  <Icon>
+    <path d="M3 8v4h3l4 3.5v-11L6 8zM13.5 8l4 4M17.5 8l-4 4" />
+  </Icon>
+)

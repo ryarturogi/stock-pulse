@@ -7,10 +7,12 @@ type Props = {
   price: number
   onDraw: (price: number) => void
   onErase: () => void
+  /** For a place with little room, where the drawing already says how far the line is. */
+  isShort?: boolean
 }
 
 /** Says where the line is and lets a person write its price, for those who do not drag it. */
-export function LineForm({ line, price, onDraw, onErase }: Props) {
+export function LineForm({ line, price, onDraw, onErase, isShort = false }: Props) {
   const id = useId()
   const [problem, setProblem] = useState('')
 
@@ -29,7 +31,7 @@ export function LineForm({ line, price, onDraw, onErase }: Props) {
 
   return (
     <form className="lineForm" onSubmit={submit} noValidate>
-      <p className="lineState">
+      <p className={isShort ? 'hidden' : 'lineState'}>
         {!line && 'Draw a line to know when the price gets there.'}
         {line?.crossedAt === null &&
           `The price has to go ${line.side === 'above' ? 'up' : 'down'} ${formatPercent(distance(line, price))} to reach your line.`}
@@ -41,7 +43,11 @@ export function LineForm({ line, price, onDraw, onErase }: Props) {
         )}
       </p>
       <div className="lineFields">
-        <label htmlFor={id}>Your line, in dollars. You can also drag it on the chart.</label>
+        <label htmlFor={id}>
+          {isShort
+            ? 'Your line, in dollars'
+            : 'Your line, in dollars. You can also drag it on the chart.'}
+        </label>
         <input
           // A line that moves on the chart also changes what the field says.
           key={line?.price ?? 'none'}
@@ -56,11 +62,11 @@ export function LineForm({ line, price, onDraw, onErase }: Props) {
           aria-describedby={`${id}-problem`}
         />
         <button type="submit" className="main">
-          {line ? 'Move the line' : 'Draw the line'}
+          {isShort ? 'Set' : line ? 'Move the line' : 'Draw the line'}
         </button>
         {line && line.crossedAt !== null && (
           <button type="button" onClick={() => onDraw(line.price)}>
-            Watch for it to come back
+            {isShort ? 'Again' : 'Watch for it to come back'}
           </button>
         )}
         {line && (

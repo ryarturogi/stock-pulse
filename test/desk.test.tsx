@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FIRST } from '@/film/settings'
 import { demoPrice } from '@/market/demo'
 import { DemoDesk, LiveDesk } from '@/ui/Markets'
 import { drawLine, type Watch } from '@/watch/watch'
@@ -9,7 +10,8 @@ import { drawLine, type Watch } from '@/watch/watch'
 const KEY = 'stockpulse:demo'
 const saved = (): Watch[] => JSON.parse(localStorage.getItem(KEY) ?? '[]')
 const start = Date.now()
-const showDemo = () => render(<DemoDesk start={start} hasLive={false} />)
+const work = { ...FIRST, mode: 'work' } as const
+const showDemo = () => render(<DemoDesk start={start} settings={work} hasLive={false} />)
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -107,7 +109,7 @@ describe('live market', () => {
       Response.json({ title: 'The live market does not answer' }, { status: 502 }),
     ]
     vi.stubGlobal('fetch', async () => answers.shift() ?? Promise.reject(new TypeError('offline')))
-    render(<LiveDesk start={start} />)
+    render(<LiveDesk start={start} settings={work} />)
     expect(screen.getByText('Waiting for the price of Apple.')).toBeTruthy()
     const row = await screen.findByRole('button', { name: /^Apple.*\$210\.00.*up 5\.0%/ })
     expect(within(row).getByText('No line')).toBeTruthy()

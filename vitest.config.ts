@@ -18,6 +18,8 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       include: ['src/**', 'app/api/**', 'proxy.ts'],
+      // These draw with WebGL and make sound, so e2e covers them too.
+      exclude: ['src/film/{Cinema.tsx,stage.ts,shaders.ts,drawing.ts,sound.ts}'],
       // Dragging, colors and the offline mode need a real browser: e2e covers them.
       thresholds: { lines: 90, functions: 90, branches: 80, statements: 90 },
     },
