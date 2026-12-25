@@ -76,6 +76,8 @@ export function drawMain(
   const right = PLOT.right * width
   const top = PLOT.top * height
   const bottom = PLOT.bottom * height
+  // In space, the prices are at the left, so the curve starts after them.
+  const start = isBare ? left + 135 : left
   const x = linear([now - RANGES[range], now], [left, right])
   const y = linear(limits, [bottom, top])
 
@@ -102,13 +104,13 @@ export function drawMain(
   context.textBaseline = 'middle'
   context.textAlign = 'left'
   for (const price of prices) {
-    if (line && Math.abs(y(price) - y(line.price)) < 34) continue
-    if (isBare) context.fillText(price.toFixed(2), left, y(price) - 20)
-    else context.fillText(price.toFixed(2), right + 22, y(price))
+    const at = isBare ? y(price) - 20 : y(price)
+    if (line && Math.abs(at - y(line.price)) < 42) continue
+    context.fillText(price.toFixed(2), isBare ? left : right + 22, at)
   }
   context.textAlign = 'center'
   for (const time of times) {
-    if (x(time) > left + 50 && x(time) < right - 30) {
+    if (x(time) > start + 50 && x(time) < right - 30) {
       context.fillText(formatClock(time), x(time), bottom + 38)
     }
   }
@@ -159,6 +161,9 @@ export function drawMain(
   }
 
   // The price: a wide, soft beam and a thin one
+  context.beginPath()
+  context.rect(start, 0, width, height)
+  context.clip()
   const path = new Path2D()
   points.forEach(({ time, price }, i) => {
     if (i === 0) path.moveTo(x(time), y(price))

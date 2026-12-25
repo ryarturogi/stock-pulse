@@ -130,6 +130,7 @@ export default function Cinema(props: Props) {
       let [last, number, storm, drawn] = [0, 0, 0, 0]
       let planet = 0
       let [sharpness, pace] = [1, 1000 / FRAMES]
+      let isSlow = false
       let crossing = { count: latest.current.crossed, started: -1e9, hasLanded: true }
       const eye: [number, number] = [0, 0]
       let ship = 0
@@ -137,12 +138,15 @@ export default function Cinema(props: Props) {
       const loop = (time: number) => {
         request = requestAnimationFrame(loop)
         const isDragging = dragged.current !== null
-        if (!isDragging && time - last < 1000 / FRAMES - 4) return
-        // A slow computer gets fewer points instead of fewer pictures.
-        if (number > 12 && time - last < 1000) {
-          pace = smooth(pace, time - last, 0.08)
-          if (pace > 62 && sharpness > 0.7) {
-            sharpness *= 0.8
+        const gap = isSlow ? (isDragging ? 250 : 1000) : isDragging ? 0 : 1000 / FRAMES
+        if (time - last < gap - 4) return
+        // A slow computer gets fewer points first. Without a graphics card that is not
+        // enough, so it gets a picture every second, and the page keeps answering.
+        if (number > 2 && !isSlow) {
+          pace = smooth(pace, Math.min(time - last, 500), 0.12)
+          if (pace > 62) {
+            if (sharpness > 0.7) sharpness *= 0.8
+            else isSlow = true
             pace = 1000 / FRAMES
           }
         }
@@ -198,7 +202,9 @@ export default function Cinema(props: Props) {
         put(handle.current, main.grid, view, line ? height(line.price) : null)
 
         // The light of this moment
-        storm = smooth(storm, stormOf(subject.points), 0.04)
+        // With fewer pictures, each one goes further.
+        const haste = isSlow ? 12 : 1
+        storm = smooth(storm, stormOf(subject.points), 0.04 * haste)
         if (crossed !== crossing.count) {
           crossing = { count: crossed, started: now, hasLanded: false }
         }
@@ -224,7 +230,7 @@ export default function Cinema(props: Props) {
         const price = height(subject.quote.price)
         const edge = toPicture(main.grid, 0.86, price)
         const rest = toPicture(main.grid, 0.86, 0.5)
-        ship = smooth(ship, main.floats ? edge.y - rest.y : 0, isDragging ? 0.3 : 0.06)
+        ship = smooth(ship, main.floats ? edge.y - rest.y : 0, isDragging ? 0.3 : 0.06 * haste)
         const shore =
           main.floats && line ? toPicture(main.grid, 0.86, height(line.price)).y - rest.y : 0
         here.draw(
@@ -237,7 +243,8 @@ export default function Cinema(props: Props) {
             key: look.key * ROOMS[scene] * (1 - storm * 0.62) * flicker,
             practical: look.practical * (0.75 + 0.25 * flicker),
             screens: look.screens * (0.85 + 0.3 * flicker) * (1 + storm * 0.6),
-            alarm: event.alarm + storm * 0.05,
+            // In space nothing stops the red light, and a white hull would look red.
+            alarm: event.alarm + storm * (scene === 'cabin' || scene === 'control' ? 0.05 : 0.008),
             sun: event.sun + flare * 0.25,
             sunrise: Math.min(1, event.sun + flare * 0.35),
             sky: [

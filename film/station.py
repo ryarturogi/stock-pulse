@@ -41,6 +41,9 @@ def build(p):
     # The large board, on its own arm
     board = frame((-2.35, -0.6, 0.30), (0, 0, 19))
     box((4.35, 0.12, 2.52), board @ frame((0, 0.16, 0)), p.trim, 0.03)
+    # Beams that hold the small pieces. Without them, an era with few pieces shows them loose.
+    box((4.2, 0.12, 0.24), board @ frame((0, 0.11, -1.36)), p.trim, 0.012)
+    box((4.2, 0.12, 0.18), board @ frame((0, 0.11, 1.32)), p.trim, 0.012)
     greeble(4.2, 0.22, board @ frame((0, 0.05, -1.36)), p, 33, 1.5, 0.08)
     greeble(4.2, 0.16, board @ frame((0, 0.05, 1.32)), p, 34, 1.5, 0.06)
     main = screen(0, 4.0, 2.2, board, p, 0.12, 0.004, 0.07)

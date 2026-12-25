@@ -4,18 +4,20 @@ Draw a line on a price, and StockPulse tells you when the price crosses it.
 
 **[Open StockPulse](https://stock-pulse-theta.vercel.app)**
 
-![The cabin of a ship with worn panels and small lamps. The chart of a price glows in green on its large screen, and a planet with rings fills the window.](docs/film-cabin-1979.png)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/stockpulse-dark.png">
-  <img src="docs/stockpulse-light.png" alt="The work view, with five prices at the left, and at the right the chart of one of them, with water that gets bluer near the line and land beyond it.">
-</picture>
+![The cabin of a ship with worn panels and small lamps. The chart of a price glows in green on its large screen, and a planet with rings fills the window.](docs/film-cabin-1979.jpg)
 
 There are two ways to see the same prices.
 
 **Film** puts them in a scene from a space film that never existed. The chart is on the large screen of a ship, and the light of the scene follows the market: calm when prices rest, a storm when they jump. Choose where you are (a cabin, a control room, a ship that travels to a planet or a station in orbit), the year of the film (1968, 1969, 1979 or 1984) and what happens when a price crosses your line: an alarm and a sunrise, a jump to another planet, or only a light that blinks. The ship has sound, and it starts only if you ask.
 
+![Four scenes: a white station of 1968 over the Earth, a ship of 1969 on its way to a gray moon, a worn cabin of 1979 and a control room of 1984 with neon light.](docs/film-eras.jpg)
+
 **Work** is a list and a chart. It works like a nautical chart. The price sails on the water, your line is the coast, and the water gets bluer as the price comes near. In the list, the same blue shows which price is closest to its line.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stockpulse-dark.png">
+  <img src="docs/stockpulse-light.png" alt="The work view, with five prices at the left, and at the right the chart of one of them, with water that gets bluer near the line and land beyond it.">
+</picture>
 
 ## Run it
 

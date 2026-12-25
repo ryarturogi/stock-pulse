@@ -43,7 +43,7 @@ flowchart LR
 
 **The film is an extra and not a condition.** The scene is a picture for a screen reader, so the page also has the prices as text, the line as a slider and a field, and all the controls as HTML. Without WebGL 2, the page keeps a still picture and offers the work view. With reduced motion, the camera and the light rest, and a crossing only blinks.
 
-**It plays at 24 pictures a second.** Films do, and it uses less than half of the battery. While a person drags the line, it follows the finger at the full speed of the screen.
+**It plays at 24 pictures a second.** Films do, and it uses less than half of the battery. While a person drags the line, it follows the finger at the full speed of the screen. A slow computer gets a less sharp picture, and one without a graphics card gets a picture every second, so the page always answers.
 
 ## Design rules
 
