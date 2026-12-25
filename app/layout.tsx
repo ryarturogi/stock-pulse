@@ -1,66 +1,37 @@
-import { Inter } from 'next/font/google';
+import type { Metadata, Viewport } from 'next'
+import { Archivo } from 'next/font/google'
+import { cookies } from 'next/headers'
+import type { ReactNode } from 'react'
+import './globals.css'
 
-import type { Metadata } from 'next';
+const archivo = Archivo({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['wdth'] })
 
-import './globals.css';
-import 'intro.js/introjs.css';
-import '../src/styles/intro.css';
-import { ErrorBoundaryWrapper } from '../src/shared/components/ErrorBoundaryWrapper';
-import { Analytics } from '@vercel/analytics/next';
-
-const inter = Inter({ subsets: ['latin'] });
+const description =
+  'Draw a line on a price and StockPulse tells you when the price crosses it. Try it with a simulated market that never closes.'
 
 export const metadata: Metadata = {
-  title: 'StockPulse - Real-time Stock Market Tracker',
-  description:
-    'Track stocks, manage portfolios, and stay updated with real-time market data',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'StockPulse',
-  },
-  icons: {
-    icon: '/icons/icon-192x192.svg',
-    apple: '/icons/icon-192x192.svg',
-  },
-};
+  metadataBase: new URL('https://stock-pulse-theta.vercel.app'),
+  title: 'StockPulse: know when a price crosses your line',
+  description,
+  openGraph: { title: 'StockPulse', description, type: 'website', url: '/' },
+}
 
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  themeColor: '#000000',
-};
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3dfa8' },
+    { media: '(prefers-color-scheme: dark)', color: '#2b2413' },
+  ],
+}
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function Layout({ children }: { children: ReactNode }) {
+  const theme = (await cookies()).get('theme')?.value
   return (
-    <html lang='en'>
-      <head>
-        <meta name='application-name' content='StockPulse' />
-        <meta name='apple-mobile-web-app-capable' content='yes' />
-        <meta name='apple-mobile-web-app-status-bar-style' content='default' />
-        <meta name='apple-mobile-web-app-title' content='StockPulse' />
-        <meta name='format-detection' content='telephone=no' />
-        <meta name='mobile-web-app-capable' content='yes' />
-        <meta name='msapplication-config' content='/browserconfig.xml' />
-        <meta name='msapplication-TileColor' content='#000000' />
-        <meta name='msapplication-tap-highlight' content='no' />
-
-        <link rel='apple-touch-icon' href='/icons/icon-192x192.svg' />
-        <link rel='manifest' href='/manifest.json' />
-        <link rel='shortcut icon' href='/favicon.ico' />
-      </head>
-      <body className={inter.className}>
-        <div id='app'>
-          <ErrorBoundaryWrapper>{children}</ErrorBoundaryWrapper>
-          <Analytics />
-        </div>
-      </body>
+    <html
+      lang="en"
+      className={archivo.className}
+      data-theme={theme === 'dark' || theme === 'light' ? theme : undefined}
+    >
+      <body>{children}</body>
     </html>
-  );
+  )
 }
