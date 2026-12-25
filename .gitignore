@@ -1,127 +1,18 @@
-# Dependencies
 node_modules/
-/.pnp
-.pnp.js
-
-# Production builds
-/dist
-/build
-
-# Environment files with secrets (NEVER commit these!)
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# IMPORTANT: Template files should be committed but actual env files should not
-# .env.example          <- COMMIT (template with example values)
-# .env.production       <- COMMIT (template with placeholder values)
-# .env.staging          <- COMMIT (template with placeholder values)
-# .env                  <- DO NOT COMMIT (actual secrets)
-# .env.production.local <- DO NOT COMMIT (actual production secrets)
-# .env.staging.local    <- DO NOT COMMIT (actual staging secrets)
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage directory used by tools like istanbul
-coverage/
-*.lcov
-
-# nyc test coverage
-.nyc_output
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Testing
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/test-results/
-
-# Misc
-*.tgz
-*.tar.gz
-
-# Temporary folders
-tmp/
-temp/
-
-# Cache
-.cache/
-.parcel-cache/
-
-# Husky
-.husky/_
-
-# TypeScript
-*.tsbuildinfo
-
-# Service Worker
-sw.js
-sw.js.map
-
-# PWA
-workbox-*.js
-
-# Next.js
 .next/
-out/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.vercel/
 
-# Vercel
-.vercel
+# Every environment file stays out of Git, except the example.
+.env*
+!.env.example
 
-# Debug
-debug.log
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-
-# Backup files
-*.backup
-*.bak
-*.orig
-
-# Lock files (keep package-lock.json but ignore others that might be generated)
-yarn.lock
-package-lock.json
-
-# Runtime configuration
-.env.*.local
-
-# Subscription storage data
-data/
-
-# Claude settings and guides
-.claude/
+# Blender and its renders
+.blender/
+/out/
+__pycache__/
