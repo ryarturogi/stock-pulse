@@ -1,0 +1,292 @@
+/*
+ * The film. The picture is between two black bands, as in a cinema, and the bands
+ * hold the controls. The page has the colors of the screens of each era.
+ */
+.film {
+  --deep: #0b0b0a;
+  --ink: #ece7dc;
+  --ink-soft: #a39d90;
+  --rule: #ece7dc24;
+  --rule-strong: #ece7dc52;
+  --mine: #ffb14a;
+  --on-mine: #201200;
+  --band: #050505;
+  color-scheme: dark;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  background: var(--band);
+  color: var(--ink);
+  font-family: var(--cockpit), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+.film[data-era="1968"] {
+  --mine: #ff6a58;
+  --on-mine: #240400;
+}
+.film[data-era="1969"] {
+  --mine: #ffd257;
+}
+.film[data-era="1984"] {
+  --ink: #e2e9ff;
+  --ink-soft: #929cc0;
+  --mine: #ff74bb;
+  --on-mine: #2b0419;
+}
+html:has(.film) {
+  background: #050505;
+}
+.filmTop,
+.filmTools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.filmTop {
+  padding: 0.375rem 1.25rem;
+}
+.film .markets a[aria-current] {
+  background: var(--ink);
+  color: var(--deep);
+}
+.film h1 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.filmNote {
+  color: var(--ink-soft);
+}
+.filmNews {
+  flex: 1;
+  color: var(--mine);
+  text-align: center;
+}
+.film .toolNote,
+.film .quiet {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.film .quiet:hover,
+.film .quiet[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* One option among a few that are all in sight */
+.choice {
+  display: flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+}
+.choice label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.625rem;
+  padding: 0 0.5rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+.choice label:hover {
+  color: var(--ink);
+}
+.choice label:has(:checked) {
+  background: var(--ink);
+  color: var(--deep);
+  font-weight: 700;
+}
+.choice label:has(:focus-visible) {
+  outline: 2px solid var(--mine);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The picture */
+.filmStage,
+.cinema {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.cinema {
+  position: absolute;
+  inset: 0;
+}
+.still,
+.cinema canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.still {
+  object-fit: cover;
+}
+.cinema canvas {
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+.cinema canvas[data-ready] {
+  opacity: 1;
+}
+/* The place of the line in the picture. The scene draws the line itself. */
+.beam {
+  position: absolute;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  border-radius: 3px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.beam:hover {
+  background: linear-gradient(
+    transparent 46%,
+    color-mix(in srgb, var(--mine), transparent 55%),
+    transparent 54%
+  );
+}
+
+/* The band with the controls */
+.filmDeck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1.25rem 1rem;
+}
+.field {
+  display: grid;
+  gap: 0.3125rem;
+}
+.field > span,
+.field > legend {
+  padding: 0;
+  color: var(--ink-soft);
+}
+.field > legend {
+  margin-bottom: 0.3125rem;
+}
+.film select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--deep);
+  color: inherit;
+  font: inherit;
+}
+.crossing select {
+  width: clamp(10.75rem, 14.5vw, 13.5rem);
+}
+.film .lineForm {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.film .lineFields {
+  grid-template-columns: 6.5rem repeat(3, max-content);
+  gap: 0.3125rem 0.375rem;
+  margin: 0;
+}
+.film .lineFields label {
+  color: var(--ink-soft);
+}
+.film .lineFields button {
+  padding-inline: 0.75rem;
+}
+.film .problem:empty {
+  display: none;
+}
+.crossing {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.375rem;
+}
+
+/* On a phone the scene stays at the top while the controls move under it. */
+@media (width < 48rem) {
+  .film {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto auto 1fr;
+  }
+  .filmTop {
+    flex-wrap: wrap;
+    padding-inline: 0.875rem;
+  }
+  .filmTools {
+    margin-left: auto;
+    gap: 0.25rem;
+  }
+  .filmNote {
+    order: 2;
+    flex-basis: 100%;
+  }
+  /* The icons say enough, and the names stay for a screen reader. */
+  .film .toolText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .film .quiet:not(.lineFields *) {
+    min-width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+  .filmNews {
+    order: 3;
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .filmNews:empty {
+    display: none;
+  }
+  .filmStage {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: min(100vw, 56dvh);
+  }
+  .filmDeck {
+    display: grid;
+    justify-content: stretch;
+    align-content: start;
+    gap: 1.125rem;
+    padding: 1rem 0.875rem 2rem;
+  }
+  .filmDeck .field {
+    min-width: 0;
+  }
+  .film .filmDeck select,
+  .crossing .field {
+    width: 100%;
+  }
+  .filmDeck .choice {
+    flex-wrap: wrap;
+  }
+  .filmDeck .choice label {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema canvas {
+    transition: none;
+  }
+}
